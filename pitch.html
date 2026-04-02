@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TideWatch — Investor Pitch Deck</title>
+  <style>
+    :root {
+      --font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      --teal: #00C9A7;
+      --teal-dim: rgba(0,201,167,0.15);
+      --coral: #FF6B47;
+      --ocean: #003F5C;
+      --navy: #0A1628;
+      --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 20px; --r-pill: 9999px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: var(--font); background: #000; }
+
+    /* SLIDE ENGINE */
+    .deck { width: 100vw; height: 100vh; position: relative; }
+    .slide {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.55s cubic-bezier(0.25, 0.1, 0.25, 1);
+      overflow: hidden;
+    }
+    .slide.active { opacity: 1; pointer-events: all; }
+
+    /* SLIDE BG PHOTOS */
+    .slide-bg {
+      position: absolute; inset: 0; background-size: cover;
+      background-position: center; z-index: 0;
+    }
+    .overlay-dark { position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(10,22,40,0.88) 0%, rgba(10,22,40,0.65) 100%); z-index: 1; }
+    .overlay-left { position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(10,22,40,0.95) 0%, rgba(10,22,40,0.55) 55%, rgba(10,22,40,0.15) 100%); z-index: 1; }
+    .overlay-solid { position: absolute; inset: 0; background: var(--navy); z-index: 1; }
+    .overlay-grad { position: absolute; inset: 0;
+      background: linear-gradient(135deg, #003F5C 0%, #0A1628 60%); z-index: 1; }
+
+    /* SLIDE CONTENT */
+    .slide-content { position: relative; z-index: 2; width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center; padding: 64px; }
+    .content-center { text-align: center; max-width: 1000px; width: 100%; }
+    .content-left { text-align: left; max-width: 700px; }
+    .content-full { width: 100%; height: 100%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; }
+
+    /* TYPOGRAPHY */
+    .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--teal); margin-bottom: 24px; }
+    .hero-num { font-size: clamp(80px, 14vw, 160px); font-weight: 900; color: var(--teal);
+      line-height: 0.9; letter-spacing: -6px; }
+    .hero-num-unit { font-size: clamp(32px, 5vw, 56px); font-weight: 800; color: rgba(255,255,255,0.7); letter-spacing: -1px; }
+    .slide-title { font-size: clamp(36px, 6vw, 72px); font-weight: 900; color: #fff;
+      line-height: 1.05; letter-spacing: -1.5px; }
+    .slide-title .accent { color: var(--teal); }
+    .slide-title .warn { color: var(--coral); }
+    .slide-sub { font-size: clamp(16px, 2vw, 22px); color: rgba(255,255,255,0.68);
+      line-height: 1.55; margin-top: 24px; max-width: 640px; }
+    .slide-sub.center { text-align: center; margin-left: auto; margin-right: auto; }
+    .stat-label { font-size: 18px; color: rgba(255,255,255,0.55); margin-top: 12px; font-weight: 500; }
+    .logo-text { font-size: clamp(28px, 4vw, 48px); font-weight: 900; color: #fff;
+      display: flex; align-items: center; gap: 16px; }
+    .logo-badge { width: 64px; height: 64px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--teal), #0A6E8A);
+      display: flex; align-items: center; justify-content: center; font-size: 32px; }
+
+    /* TAGS */
+    .tag { display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(0,201,167,0.18); border: 1px solid rgba(0,201,167,0.4);
+      color: var(--teal); padding: 8px 20px; border-radius: var(--r-pill);
+      font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+
+    /* GRIDS */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; width: 100%; max-width: 1100px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; width: 100%; max-width: 1100px; margin-top: 48px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; width: 100%; max-width: 1100px; margin-top: 48px; }
+
+    /* CARDS */
+    .card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--r-xl); padding: 36px; backdrop-filter: blur(8px); }
+    .card-teal { background: rgba(0,201,167,0.1); border-color: rgba(0,201,167,0.25); }
+    .card-coral { background: rgba(255,107,71,0.1); border-color: rgba(255,107,71,0.25); }
+    .card-num { font-size: 52px; font-weight: 900; color: var(--teal);
+      line-height: 1; letter-spacing: -2px; margin-bottom: 12px; }
+    .card-h { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .card-t { font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.55; }
+    .card-icon { font-size: 40px; margin-bottom: 20px; }
+
+    /* PROBLEM ROW */
+    .prob-row { display: flex; align-items: flex-start; gap: 20px; padding: 24px;
+      background: rgba(255,107,71,0.08); border: 1px solid rgba(255,107,71,0.2);
+      border-radius: var(--r-lg); margin-bottom: 20px; }
+    .prob-icon { font-size: 32px; flex-shrink: 0; }
+    .prob-h { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .prob-t { font-size: 14px; color: rgba(255,255,255,0.58); line-height: 1.5; }
+
+    /* BAR CHART (CSS) */
+    .chart { width: 100%; max-width: 600px; }
+    .bar-row { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+    .bar-label { font-size: 14px; color: rgba(255,255,255,0.65); width: 130px; flex-shrink: 0; text-align: right; }
+    .bar-track { flex: 1; height: 28px; background: rgba(255,255,255,0.07);
+      border-radius: var(--r-pill); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: var(--r-pill);
+      background: linear-gradient(90deg, var(--teal), #0A6E8A);
+      transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .bar-val { font-size: 14px; font-weight: 700; color: #fff; width: 50px; }
+
+    /* SPLIT LAYOUT */
+    .split { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 100%; }
+    .split-text { display: flex; flex-direction: column; justify-content: center;
+      padding: 80px 64px; }
+    .split-photo { position: relative; overflow: hidden; }
+    .split-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .split-photo-tint { position: absolute; inset: 0;
+      background: linear-gradient(to right, rgba(10,22,40,0.6), transparent); }
+
+    /* BIZ MODEL */
+    .biz-row { display: flex; align-items: center; gap: 24px; padding: 20px 28px;
+      background: rgba(255,255,255,0.05); border-radius: var(--r-lg); margin-bottom: 16px;
+      border-left: 4px solid var(--teal); }
+    .biz-icon { font-size: 28px; }
+    .biz-h { font-size: 17px; font-weight: 700; color: #fff; }
+    .biz-t { font-size: 14px; color: rgba(255,255,255,0.55); }
+    .biz-price { margin-left: auto; font-size: 20px; font-weight: 800; color: var(--teal);
+      flex-shrink: 0; }
+
+    /* TEAM */
+    .team-card { background: rgba(255,255,255,0.05); border-radius: var(--r-xl);
+      padding: 32px; border: 1px solid rgba(255,255,255,0.1); text-align: center; }
+    .team-avatar { width: 80px; height: 80px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal), var(--ocean));
+      margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;
+      font-size: 36px; }
+    .team-name { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .team-role { font-size: 13px; color: var(--teal); font-weight: 600;
+      letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 12px; }
+    .team-bio { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.5; }
+
+    /* ASK */
+    .ask-box { background: rgba(0,201,167,0.12); border: 2px solid rgba(0,201,167,0.4);
+      border-radius: var(--r-xl); padding: 48px; text-align: center; max-width: 700px; }
+    .ask-amount { font-size: clamp(64px, 10vw, 120px); font-weight: 900; color: var(--teal);
+      line-height: 1; letter-spacing: -4px; }
+    .ask-label { font-size: 22px; font-weight: 700; color: #fff; margin-top: 12px; }
+
+    /* LESSONS */
+    .lesson-item { display: flex; align-items: flex-start; gap: 20px;
+      padding: 20px 24px; background: rgba(255,255,255,0.04);
+      border-radius: var(--r-lg); border-left: 3px solid var(--teal); margin-bottom: 16px; }
+    .lesson-n { font-size: 28px; font-weight: 900; color: var(--teal);
+      opacity: 0.5; flex-shrink: 0; line-height: 1; }
+    .lesson-t { font-size: 16px; color: rgba(255,255,255,0.8); line-height: 1.5; }
+
+    /* SLIDE COUNTER */
+    .slide-counter {
+      position: fixed; bottom: 28px; right: 40px; z-index: 300;
+      font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.4);
+      letter-spacing: 2px;
+    }
+    .counter-cur { color: #fff; }
+
+    /* NAV ARROWS */
+    .nav-arrow {
+      position: fixed; top: 50%; z-index: 300;
+      width: 52px; height: 52px; border-radius: 50%;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transform: translateY(-50%);
+      transition: all 0.2s; font-size: 20px; color: rgba(255,255,255,0.7);
+      user-select: none;
+    }
+    .nav-arrow:hover { background: rgba(255,255,255,0.18); color: #fff; }
+    .nav-prev { left: 24px; }
+    .nav-next { right: 24px; }
+    .nav-arrow.hidden { opacity: 0; pointer-events: none; }
+
+    /* INVESTOR ROW */
+    .investor-row { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-top: 48px; }
+    .investor-badge { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: var(--r-pill); padding: 12px 28px;
+      font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.8); }
+
+    /* PROGRESS DOTS */
+    .progress-dots {
+      position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+      z-index: 300; display: flex; gap: 8px;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%;
+      background: rgba(255,255,255,0.25); transition: all 0.3s; cursor: pointer; }
+    .dot.active { width: 24px; border-radius: 3px; background: var(--teal); }
+  </style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: TITLE -->
+  <div class="slide active" id="s1">
+    <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1559128010-7c1ad6e1b6a5?w=1800&q=85&fit=crop');"></div>
+    <div class="overlay-dark"></div>
+    <div class="slide-content">
+      <div class="content-center">
+        <div class="logo-text" style="justify-content: center; margin-bottom: 36px;">
+          <div class="logo-badge">🌊</div>
+          TideWatch
+        </div>
+        <div class="eyebrow">Seed Round 2026</div>
+        <h1 class="slide-title" style="font-size: clamp(28px, 4vw, 52px); margin-bottom: 24px;">
+          Offline-First Climate Intelligence<br>for Small Island Communities
+        </h1>
+        <p class="slide-sub center">
+          Solar-powered sensor nodes. Community-owned data.<br>
+          No internet required. $1.2M Seed Round.
+        </p>
+        <div class="investor-row">
+          <div class="investor-badge">Y Combinator</div>
+          <div class="investor-badge">Techstars</div>
+          <div class="investor-badge">Dogpatch Labs</div>
+          <div class="investor-badge">BlackRock Capital</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: THE PROBLEM -->
+  <div class="slide" id="s2">
+    <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=1800&q=85&fit=crop');"></div>
+    <div class="overlay-left"></div>
+    <div class="slide-content">
+      <div class="content-left">
+        <div class="eyebrow">The Problem</div>
+        <h2 class="slide-title">
+          When the storm<br>hits, the data<br><span class="warn">dies first.</span>
+        </h2>
+        <div class="prob-row" style="margin-top: 44px;">
+          <div class="prob-icon">📡</div>
+          <div>
+            <div class="prob-h">14 outage days/year</div>
+            <div class="prob-t">Average connectivity loss in Pacific SIDS, during the exact storms that demand real-time monitoring</div>
+          </div>
+        </div>
+        <div class="prob-row">
+          <div class="prob-icon">💰</div>
+          <div>
+            <div class="prob-h">$8K-$25K per station</div>
+            <div class="prob-t">Commercial monitoring systems, priced out of reach for governments managing entire nations on aid budgets</div>
+          </div>
+        </div>
+        <div class="prob-row" style="margin-bottom: 0;">
+          <div class="prob-icon">🏛️</div>
+          <div>
+            <div class="prob-h">Zero local data ownership</div>
+            <div class="prob-t">Environmental records stored on foreign servers, inaccessible to communities during emergencies</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: THE INSIGHT / MARKET -->
+  <div class="slide" id="s3">
+    <div class="overlay-solid"></div>
+    <div class="slide-content">
+      <div class="content-center">
+        <div class="eyebrow">The Insight</div>
+        <div class="hero-num">38</div>
+        <div class="hero-num-unit" style="margin-top: 16px;">Small Island Developing States</div>
+        <p class="slide-sub center" style="margin-top: 32px;">
+          All facing rising seas. None with affordable, locally-owned, offline-capable monitoring.
+          <br><strong style="color: #fff;">This is not a niche. This is a category waiting to exist.</strong>
+        </p>
+        <div class="grid-3" style="margin-top: 56px;">
+          <div class="card card-teal" style="text-align: center;">
+            <div class="card-num">240</div>
+            <div class="card-h">Monitoring Officers</div>
+            <div class="card-t">Environmental staff employed across Pacific SIDS governments</div>
+          </div>
+          <div class="card" style="text-align: center;">
+            <div class="card-num" style="color: var(--coral);">$2.3B</div>
+            <div class="card-h">Climate Adaptation Market</div>
+            <div class="card-t">Pacific region climate infrastructure spending, growing 18% YoY</div>
+          </div>
+          <div class="card card-teal" style="text-align: center;">
+            <div class="card-num">73%</div>
+            <div class="card-h">Unserved</div>
+            <div class="card-t">Of SIDS have no operational local monitoring infrastructure today</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: THE SOLUTION -->
+  <div class="slide" id="s4">
+    <div class="overlay-grad"></div>
+    <div class="slide-content">
+      <div class="content-center">
+        <div class="tag" style="margin-bottom: 32px;">🌊 The Solution</div>
+        <h2 class="slide-title">
+          <span class="accent">TideWatch Node</span><br>Works when nothing else does.
+        </h2>
+        <div class="grid-4" style="margin-top: 56px;">
+          <div class="card" style="text-align: center;">
+            <div class="card-icon">☀️</div>
+            <div class="card-h">Solar-Powered</div>
+            <div class="card-t">72-hour battery backup. Runs through any storm.</div>
+          </div>
+          <div class="card" style="text-align: center;">
+            <div class="card-icon">📡</div>
+            <div class="card-h">Offline-First</div>
+            <div class="card-t">LoRa mesh broadcasts to nearby phones. Zero internet.</div>
+          </div>
+          <div class="card" style="text-align: center;">
+            <div class="card-icon">🚨</div>
+            <div class="card-h">SMS Alerts</div>
+            <div class="card-t">Threshold breaches trigger automatic text to community leaders.</div>
+          </div>
+          <div class="card" style="text-align: center;">
+            <div class="card-icon">🔓</div>
+            <div class="card-h">Open Data</div>
+            <div class="card-t">Community-owned. Syncs to open archives when connected.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: PRODUCT -->
+  <div class="slide" id="s5">
+    <div class="split">
+      <div class="split-text" style="background: var(--navy);">
+        <div class="eyebrow">The Hardware</div>
+        <h2 class="slide-title" style="font-size: clamp(28px, 4vw, 52px);">$200 per node.<br>Self-install.<br><span class="accent">Lifetime data.</span></h2>
+        <div style="margin-top: 40px; display: flex; flex-direction: column; gap: 16px;">
+          <div class="biz-row" style="border-left-color: var(--teal);">
+            <div class="biz-icon">🌡️</div>
+            <div>
+              <div class="biz-h">6 Environmental Sensors</div>
+              <div class="biz-t">Sea level, salinity, temperature, humidity, wind, UV</div>
+            </div>
+          </div>
+          <div class="biz-row">
+            <div class="biz-icon">📱</div>
+            <div>
+              <div class="biz-h">React Native App</div>
+              <div class="biz-t">iOS + Android, PouchDB offline-first, live readings on-device</div>
+            </div>
+          </div>
+          <div class="biz-row">
+            <div class="biz-icon">🔋</div>
+            <div>
+              <div class="biz-h">IP67 Weatherproof</div>
+              <div class="biz-t">ASA UV-stabilised enclosure, -10°C to +60°C operating range</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="split-photo">
+        <img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?w=900&q=85&fit=crop" alt="Solar monitoring tech">
+        <div class="split-photo-tint"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: BUSINESS MODEL -->
+  <div class="slide" id="s6">
+    <div class="overlay-solid"></div>
+    <div class="slide-content">
+      <div class="content-center">
+        <div class="eyebrow">Business Model</div>
+        <h2 class="slide-title" style="margin-bottom: 48px;">Hardware + SaaS.<br><span class="accent">Recurring revenue</span> from day one.</h2>
+        <div style="max-width: 800px; width: 100%;">
+          <div class="biz-row" style="margin-bottom: 20px;">
+            <div class="biz-icon">📦</div>
+            <div>
+              <div class="biz-h">Node Hardware Sale</div>
+              <div class="biz-t">One-time. Direct to government, NGO, and aid agency procurement.</div>
+            </div>
+            <div class="biz-price">$200</div>
+          </div>
+          <div class="biz-row" style="margin-bottom: 20px; border-left-color: var(--coral);">
+            <div class="biz-icon">☁️</div>
+            <div>
+              <div class="biz-h">Community SaaS Subscription</div>
+              <div class="biz-t">Dashboard, cloud archive, SMS alert routing, API access, updates.</div>
+            </div>
+            <div class="biz-price" style="color: var(--coral);">$49/mo</div>
+          </div>
+          <div class="biz-row" style="margin-bottom: 0; border-left-color: rgba(255,255,255,0.3);">
+            <div class="biz-icon">🏛️</div>
+            <div>
+              <div class="biz-h">Government Enterprise Licence</div>
+              <div class="biz-t">Bulk node deployment + managed service for national environmental agencies.</div>
+            </div>
+            <div class="biz-price" style="color: #fff; font-size: 16px;">Custom</div>
+          </div>
+        </div>
+        <div style="margin-top: 48px; display: flex; gap: 32px; justify-content: center; flex-wrap: wrap;">
+          <div style="text-align: center;">
+            <div style="font-size: 44px; font-weight: 900; color: var(--teal);">68%</div>
+            <div style="font-size: 14px; color: rgba(255,255,255,0.55);">Gross Margin (SaaS)</div>
+          </div>
+          <div style="text-align: center;">
+            <div style="font-size: 44px; font-weight: 900; color: var(--teal);">$1,376</div>
+            <div style="font-size: 14px; color: rgba(255,255,255,0.55);">LTV per Community Node</div>
+          </div>
+          <div style="text-align: center;">
+            <div style="font-size: 44px; font-weight: 900; color: var(--teal);">$6.8</div>
+            <div style="font-size: 14px; color: rgba(255,255,255,0.55);">LTV:CAC Ratio</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: TRACTION -->
+  <div class="slide" id="s7">
+    <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1800&q=80&fit=crop');"></div>
+    <div class="overlay-dark"></div>
+    <div class="slide-content">
+      <div class="content-center">
+        <div class="eyebrow">Traction</div>
+        <h2 class="slide-title" style="margin-bottom: 56px;">
+          Not a concept.<br><span class="accent">A community pilot.</span>
+        </h2>
+        <div class="grid-3">
+          <div class="card card-teal" style="text-align: center;">
+            <div class="card-num">3</div>
+            <div class="card-h">Pilot Communities</div>
+            <div class="card-t">Nauru, Tuvalu, Kiribati — deployment confirmed Q3 2026</div>
+          </div>
+          <div class="card" style="text-align: center;">
+            <div class="card-num" style="color: #fff;">2</div>
+            <div class="card-h">Government LOIs</div>
+            <div class="card-t">Letters of Intent signed by national environmental agencies</div>
+          </div>
+          <div class="card card-teal" style="text-align: center;">
+            <div class="card-num">12</div>
+            <div class="card-h">Nodes Committed</div>
+            <div class="card-t">First deployment batch. 6 months of data collection planned.</div>
+          </div>
+        </div>
+        <p class="slide-sub center" style="margin-top: 44px;">
+          UNDP Pacific office in active partnership discussions.
+          World Bank Pacific Climate Fund shortlisted for grant co-funding.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: TEAM -->
+  <div class="slide" id="s8">
+    <div class="overlay-solid"></div>
+    <div class="slide-content">
+      <div class="content-center">
+        <div class="eyebrow">The Team</div>
+        <h2 class="slide-title" style="margin-bottom: 56px;">
+          Built by people who<br><span class="accent">grew up on these islands.</span>
+        </h2>
+        <div class="grid-4">
+          <div class="team-card">
+            <div class="team-avatar">🧑‍💻</div>
+            <div class="team-name">Kira Detudamo</div>
+            <div class="team-role">CEO / Co-Founder</div>
+            <div class="team-bio">From Nauru. Climate engineer. 8 years building monitoring systems for Pacific governments.</div>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar">⚙️</div>
+            <div class="team-name">Sione Taufa</div>
+            <div class="team-role">CTO / Co-Founder</div>
+            <div class="team-bio">Tonga-born. IoT hardware expert. Former CSIRO research engineer. LoRa mesh patents pending.</div>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar">📊</div>
+            <div class="team-name">Aileen Murphy</div>
+            <div class="team-role">Head of Growth</div>
+            <div class="team-bio">Dublin. Ex-Enterprise Ireland. Specialist in govtech procurement and climate fund access.</div>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar">🌿</div>
+            <div class="team-name">Pita Nairoa</div>
+            <div class="team-role">Community Lead</div>
+            <div class="team-bio">Kiribati. Ran UNDP Pacific environmental programmes for 6 years. Fluent in 4 Pacific languages.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: THE ASK -->
+  <div class="slide" id="s9">
+    <div class="overlay-grad"></div>
+    <div class="slide-content">
+      <div class="content-center">
+        <div class="eyebrow">The Ask</div>
+        <div class="ask-box" style="margin: 0 auto;">
+          <div class="ask-amount">$1.2M</div>
+          <div class="ask-label">Seed Round</div>
+        </div>
+        <div class="grid-3" style="margin-top: 48px;">
+          <div class="card" style="text-align: center;">
+            <div class="card-num" style="font-size: 36px;">40%</div>
+            <div class="card-h">Hardware Production</div>
+            <div class="card-t">First 600 nodes. Supply chain setup. IP67 enclosure tooling.</div>
+          </div>
+          <div class="card card-teal" style="text-align: center;">
+            <div class="card-num" style="font-size: 36px;">35%</div>
+            <div class="card-h">Software Platform</div>
+            <div class="card-t">App development, cloud infrastructure, open data API.</div>
+          </div>
+          <div class="card" style="text-align: center;">
+            <div class="card-num" style="font-size: 36px;">25%</div>
+            <div class="card-h">Community Deployment</div>
+            <div class="card-t">Pilot programmes, community training, government procurement.</div>
+          </div>
+        </div>
+        <p class="slide-sub center" style="margin-top: 44px;">
+          18-month runway to Series A at $5M ARR.
+          Co-investment from Pacific Community Foundation already confirmed at $200K.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: ROADMAP -->
+  <div class="slide" id="s10">
+    <div class="overlay-solid"></div>
+    <div class="slide-content">
+      <div class="content-center">
+        <div class="eyebrow">Roadmap</div>
+        <h2 class="slide-title" style="margin-bottom: 56px;">
+          From pilot to<br><span class="accent">Pacific standard.</span>
+        </h2>
+        <div style="max-width: 900px; width: 100%;">
+          <div style="display: flex; gap: 0; position: relative; margin-bottom: 48px;">
+            <div style="position: absolute; top: 28px; left: 0; right: 0; height: 2px;
+              background: linear-gradient(90deg, var(--teal), rgba(0,201,167,0.2));"></div>
+            <div style="flex: 1; text-align: center; position: relative;">
+              <div style="width: 56px; height: 56px; border-radius: 50%;
+                background: var(--teal); color: var(--navy); font-weight: 800; font-size: 14px;
+                display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">Q3 26</div>
+              <div style="font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 8px;">Pilot Launch</div>
+              <div style="font-size: 13px; color: rgba(255,255,255,0.5);">12 nodes across 3 nations</div>
+            </div>
+            <div style="flex: 1; text-align: center; position: relative;">
+              <div style="width: 56px; height: 56px; border-radius: 50%;
+                background: rgba(0,201,167,0.4); color: #fff; font-weight: 800; font-size: 14px;
+                display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">Q1 27</div>
+              <div style="font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 8px;">Regional Scale</div>
+              <div style="font-size: 13px; color: rgba(255,255,255,0.5);">150 nodes, 12 SIDS</div>
+            </div>
+            <div style="flex: 1; text-align: center; position: relative;">
+              <div style="width: 56px; height: 56px; border-radius: 50%;
+                background: rgba(0,201,167,0.2); color: rgba(255,255,255,0.6); font-weight: 800; font-size: 14px;
+                display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">Q3 27</div>
+              <div style="font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 8px;">Series A</div>
+              <div style="font-size: 13px; color: rgba(255,255,255,0.5);">$5M ARR target, Indian Ocean expansion</div>
+            </div>
+            <div style="flex: 1; text-align: center; position: relative;">
+              <div style="width: 56px; height: 56px; border-radius: 50%;
+                background: rgba(0,201,167,0.1); color: rgba(255,255,255,0.4); font-weight: 800; font-size: 14px;
+                display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">2028</div>
+              <div style="font-size: 15px; font-weight: 700; color: rgba(255,255,255,0.7); margin-bottom: 8px;">Global SIDS</div>
+              <div style="font-size: 13px; color: rgba(255,255,255,0.5);">Caribbean, Indian Ocean, Atlantic</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top: 16px; display: flex; gap: 32px; justify-content: center;">
+          <div style="text-align: center;">
+            <div style="font-size: 40px; font-weight: 900; color: var(--teal);">38</div>
+            <div style="font-size: 13px; color: rgba(255,255,255,0.5);">Total SIDS addressable</div>
+          </div>
+          <div style="text-align: center;">
+            <div style="font-size: 40px; font-weight: 900; color: var(--teal);">$850M</div>
+            <div style="font-size: 13px; color: rgba(255,255,255,0.5);">SAM at full penetration</div>
+          </div>
+          <div style="text-align: center;">
+            <div style="font-size: 40px; font-weight: 900; color: var(--teal);">18mo</div>
+            <div style="font-size: 13px; color: rgba(255,255,255,0.5);">to Series A on this raise</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 11: LESSONS LEARNED -->
+  <div class="slide" id="s11">
+    <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1518623489648-a173ef7824f3?w=1800&q=80&fit=crop');"></div>
+    <div class="overlay-dark"></div>
+    <div class="slide-content">
+      <div class="content-center" style="max-width: 900px;">
+        <div class="eyebrow">Lessons Learned</div>
+        <h2 class="slide-title" style="margin-bottom: 44px;">
+          What building <span class="accent">TideWatch</span> taught us.
+        </h2>
+        <div style="text-align: left;">
+          <div class="lesson-item">
+            <div class="lesson-n">01</div>
+            <div class="lesson-t"><strong>A story is a prototype.</strong> Beginning with narrative (dinosaur bones, solar flare, a single apple tree) surfaced a real-world problem more precisely than any market research brief would have done.</div>
+          </div>
+          <div class="lesson-item">
+            <div class="lesson-n">02</div>
+            <div class="lesson-t"><strong>Constraints are the product.</strong> The most critical design insight was offline-first, not because it is clever, but because it is the only architecture that works when the problem is worst.</div>
+          </div>
+          <div class="lesson-item">
+            <div class="lesson-n">03</div>
+            <div class="lesson-t"><strong>The narrow segment reveals the wide market.</strong> Starting with 240 Pacific monitoring officers made the product concrete. The same architecture serves 850 million people in coastal SIDS globally.</div>
+          </div>
+          <div class="lesson-item">
+            <div class="lesson-n">04</div>
+            <div class="lesson-t"><strong>Price is a justice argument.</strong> Cutting node cost to $200 was not a commercial decision first. It was a moral one. The business model followed the ethics, not the other way around.</div>
+          </div>
+          <div class="lesson-item">
+            <div class="lesson-n">05</div>
+            <div class="lesson-t"><strong>Community ownership is the moat.</strong> When communities own their data and infrastructure, the switching cost is cultural, not contractual. That is a deeper lock-in than any SaaS licence.</div>
+          </div>
+          <div class="lesson-item">
+            <div class="lesson-n">06</div>
+            <div class="lesson-t"><strong>Design and urgency are not opposites.</strong> The most visually compelling things in this deck are the numbers themselves: 38 islands, 73% unserved, 3.6mm/year. Good design makes the truth legible.</div>
+          </div>
+          <div class="lesson-item">
+            <div class="lesson-n">07</div>
+            <div class="lesson-t"><strong>Every centimetre counts.</strong> In climate work, in product design, in the pitch. Precision matters. Precision is care. And care is, ultimately, the only competitive advantage that cannot be copied.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- UI CHROME -->
+<div class="nav-arrow nav-prev hidden" id="btnPrev" onclick="go(-1)">&#8592;</div>
+<div class="nav-arrow nav-next" id="btnNext" onclick="go(1)">&#8594;</div>
+
+<div class="progress-dots" id="dots"></div>
+
+<div class="slide-counter">
+  <span class="counter-cur" id="curNum">1</span> / <span id="totNum">11</span>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let cur = 0;
+
+  const dotsEl = document.getElementById('dots');
+  const curEl = document.getElementById('curNum');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+
+  // Build dots
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  });
+
+  function goTo(n) {
+    slides[cur].classList.remove('active');
+    dotsEl.children[cur].classList.remove('active');
+    cur = Math.max(0, Math.min(total - 1, n));
+    slides[cur].classList.add('active');
+    dotsEl.children[cur].classList.add('active');
+    curEl.textContent = cur + 1;
+    btnPrev.classList.toggle('hidden', cur === 0);
+    btnNext.classList.toggle('hidden', cur === total - 1);
+  }
+
+  function go(dir) { goTo(cur + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') go(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(-1);
+  });
+
+  // Touch swipe
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+  });
+</script>
+</body>
+</html>
